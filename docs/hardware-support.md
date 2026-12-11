@@ -13,8 +13,11 @@ In the window, Photo, General with Faces and Fine detail have run
 ([2026-12-09](progress/2026-12-09-windows-card-memory-and-window.md),
 [2026-12-09](progress/2026-12-09-windows-every-model.md), [2026-12-09](progress/2026-12-09-fine-detail-on-pcs.md)).
 Fine detail is offered on Windows PCs with a graphics card with at least 8 GB of its own memory and at least 16 GB of
-memory ([below](#fine-detail-on-a-pc-2026-12-09-rtx-3070-8-gb)). Nothing has run on Linux, where Fine detail is refused
-before anything is downloaded.
+memory ([below](#fine-detail-on-a-pc-2026-12-09-rtx-3070-8-gb)). On Linux (a preview since 0.3.0) the window has run
+from source on one desktop, KDE on Wayland ([issue 7](https://github.com/juansebsol/re-pixel/issues/7)), and the
+packages are installed and their CLI run on GitHub's Ubuntu and Fedora machines, x86_64 and aarch64, which have no
+graphics card ([progress](progress/2026-12-11-linux-packages.md)). No model has been measured there, and Fine detail is
+refused before anything is downloaded.
 
 RePixel keeps two questions apart: what draws the window (the framework's wgpu renderer) and what runs a model
 (a Craft AI engine). A GPU that wgpu can draw on is not proof that an engine can run a given network on it. On
@@ -27,7 +30,7 @@ Desired targets:
 | Platform | Inference goal | Upstream engine facts (2026-11-24) |
 |---|---|---|
 | macOS Apple Silicon | Metal | **verified**: Burn on wgpu with Metal shaders (preferred); Candle Metal with the CPU (fallback) |
-| Windows / Linux NVIDIA | CUDA or wgpu | Windows, one RTX 3070 (2026-12-09): Photo, Web photo, Text, Compression repair, Faces and Fine detail ran through Burn on Vulkan (Fine detail measured below, the others not benchmarked); General and Art run on the processor there. Linux: not run. No CUDA build in any Craft engine |
+| Windows / Linux NVIDIA | CUDA or wgpu | Windows, one RTX 3070 (2026-12-09): Photo, Web photo, Text, Compression repair, Faces and Fine detail ran through Burn on Vulkan (Fine detail measured below, the others not benchmarked); General and Art run on the processor there. Linux: no model run on a graphics card yet. No CUDA build in any Craft engine |
 | Windows / Linux AMD, Intel | wgpu | RePixel's Burn route builds for wgpu (Vulkan/DX12) but has not run there |
 | Any | CPU baseline | Candle CPU (RePixel's runner, alone when there is no GPU; verified on macOS only); rten (SIMD), Burn ndarray |
 | FreeBSD | CPU | not built |
