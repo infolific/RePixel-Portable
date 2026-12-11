@@ -1,0 +1,23 @@
+[package]
+name = "repixel-portable"
+description = "RePixel's portable mode: keeps the settings, the AI connections and the downloaded models in a `data` folder beside the program, so the whole app lives in one folder."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+
+# The workspace lints, except that `unsafe_code` is `deny` instead of `forbid`: the one call that sets the process's
+# environment (`std::env::set_var`, unsafe since Rust 2024) is allowed in `apply`, and nowhere else.
+[lints.rust]
+unsafe_code = "deny"
+
+[lints.clippy]
+cognitive_complexity = "deny"
+too_many_arguments = "deny"
+wildcard_imports = "deny"
+dbg_macro = "warn"
+todo = "warn"
+
+[dev-dependencies]
+tempfile = { workspace = true }

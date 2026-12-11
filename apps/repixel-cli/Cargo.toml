@@ -11,6 +11,7 @@ repository.workspace = true
 workspace = true
 
 [dependencies]
+repixel-portable = { workspace = true }
 clap = { workspace = true }
 repixel-core = { workspace = true }
 repixel-engine = { workspace = true }

@@ -1,20 +1,25 @@
 <#
 .SYNOPSIS
-  Builds RePixel for Windows and packages it.
+  Builds the portable RePixel for Windows and zips it.
 
 .DESCRIPTION
-  Writes, in dist\release\ (or $env:DIST), where every system's packages go:
-    RePixel-<version>-windows-<arch>.msi           installs RePixel for the current user (no administrator prompt)
-    RePixel-<version>-windows-<arch>-portable.zip  repixel.exe and repixel-cli.exe, to run without installing
+  Writes, in dist\release\ (or $env:DIST):
+    RePixel-<version>-windows-<arch>-portable.zip
+
+  The zip holds one folder, RePixel\, with repixel.exe, repixel-cli.exe, the notices and README-portable.txt. The
+  programs are portable by default (crates/portable): they keep their settings, AI connections and downloaded models
+  in RePixel\data\, which they create on first run. The zip never contains a data folder or any settings file, so
+  unzipping a newer version over an older one replaces the programs and leaves the person's files alone; the script
+  stops if anything would be packaged under data\.
 
   The programs carry the C runtime inside them (+crt-static), so nothing else has to be installed.
 
-  Signing: when the shared Craft signing action has set CRAFT_SIGN_SCRIPT, the programs and the MSI are signed with
-  it. Otherwise they are left unsigned, with a warning, and Windows asks people to confirm them once
+  Signing: when the shared Craft signing action has set CRAFT_SIGN_SCRIPT, the programs are signed with it.
+  Otherwise they are left unsigned, with a warning, and Windows asks people to confirm them once
   (More info > Run anyway).
 
-  Needs: Rust with the MSVC toolchain and the target, the Windows SDK (its resource compiler puts the icon inside
-  repixel.exe), and WiX 5:  dotnet tool install --global wix --version 5.0.2
+  Needs: Rust with the MSVC toolchain and the target, and the Windows SDK (its resource compiler puts the icon inside
+  repixel.exe).
 
 .EXAMPLE
   pwsh packaging/windows/package.ps1 -Arch x64
@@ -54,16 +59,15 @@ foreach ($line in Get-Content (Join-Path $Root 'Cargo.toml')) {
   if ($inPackage -and $line -match '^\s*version\s*=\s*"([^"]+)"') { $Version = $Matches[1]; break }
 }
 if (-not $Version) { throw 'could not read [workspace.package] version from Cargo.toml' }
-# An MSI version is numbers only, so a pre-release part is dropped there.
-$MsiVersion = ($Version -split '-')[0]
 
 $Target = @{ x64 = 'x86_64-pc-windows-msvc'; arm64 = 'aarch64-pc-windows-msvc' }[$Arch]
 $TargetDir = if ($env:CARGO_TARGET_DIR) { $env:CARGO_TARGET_DIR } else { Join-Path $Root 'target' }
 $Dist = if ($env:DIST) { $env:DIST } else { Join-Path $Root 'dist\release' }
 New-Item -ItemType Directory -Force -Path $Dist | Out-Null
 $Name = "RePixel-$Version-windows-$Arch"
-# The files are gathered outside dist\release, which holds only what is handed out.
-$Stage = Join-Path $TargetDir "windows-package\$Name"
+# The files are gathered outside dist\release, which holds only what is handed out. The folder inside the zip is
+# always RePixel, whatever the version, so a newer zip unpacks onto an older copy.
+$Stage = Join-Path $TargetDir "windows-package\$Name\RePixel"
 
 Write-Output "RePixel $Version for Windows $Arch ($Target)"
 if (-not $SkipBuild) {
@@ -80,20 +84,15 @@ Copy-Item (Join-Path $Bin 'repixel.exe'), (Join-Path $Bin 'repixel-cli.exe') $St
 foreach ($file in 'NOTICE', 'LICENSE-MIT', 'LICENSE-APACHE', 'ATTRIBUTION.md') {
   Copy-Item (Join-Path $Root $file) $Stage
 }
+Copy-Item (Join-Path $PSScriptRoot 'README-portable.txt') $Stage
 Invoke-Signing @((Join-Path $Stage 'repixel.exe'), (Join-Path $Stage 'repixel-cli.exe'))
 
-$Msi = Join-Path $Dist "$Name.msi"
-Remove-Item -Force $Msi -ErrorAction SilentlyContinue
-Invoke-Native 'wix build' {
-  wix build (Join-Path $PSScriptRoot 'repixel.wxs') -arch $Arch -culture en-us `
-    -d "Version=$MsiVersion" -d "BinDir=$Stage" -d "IconPath=$(Join-Path $Root 'assets\app-icon\repixel.ico')" `
-    -o $Msi
-}
-Remove-Item -Force -ErrorAction SilentlyContinue ([IO.Path]::ChangeExtension($Msi, '.wixpdb'))
-Invoke-Signing @($Msi)
+# Nothing the person owns may be in the package, or unzipping an update over their copy would replace it.
+if (Test-Path (Join-Path $Stage 'data')) { throw 'the package would contain a data folder, which holds the person''s files' }
 
 $Zip = Join-Path $Dist "$Name-portable.zip"
 Remove-Item -Force $Zip -ErrorAction SilentlyContinue
+# -Path on the folder itself puts RePixel\ at the top of the zip, with everything inside it.
 Compress-Archive -Path $Stage -DestinationPath $Zip
 
 # The command-line program runs where this machine can run the build.
@@ -101,4 +100,4 @@ $hostArch = if ($env:PROCESSOR_ARCHITEW6432) { $env:PROCESSOR_ARCHITEW6432 } els
 if (($Arch -eq 'x64' -and $hostArch -eq 'AMD64') -or ($Arch -eq 'arm64' -and $hostArch -eq 'ARM64')) {
   Invoke-Native 'repixel-cli --version' { & (Join-Path $Stage 'repixel-cli.exe') --version }
 }
-Get-Item $Msi, $Zip | Format-Table Name, Length
+Get-Item $Zip | Format-Table Name, Length
