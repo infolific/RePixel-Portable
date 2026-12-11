@@ -23,6 +23,9 @@ jumping-spider icon of 2026-12-02. `assets/app-icon/repixel-mark-64.png`, the cu
 `docs/images/repixel-logo.svg` rendered at 64 px square on a clear background (headless Chrome).
 `assets/app-icon/repixel.ico`, the Windows icon, is made from `repixel-1024.png` by `cargo xtask ico`
 (`xtask/src/ico.rs`): the rounded tile cut out and shrunk to 16–256 px, with nothing else added.
+`assets/app-icon/hicolor/`, the Linux icons, are made from it the same way by `cargo xtask hicolor`
+(`xtask/src/hicolor.rs`), at 16–512 px. The Linux menu entry and software-centre description in `packaging/linux/` are
+RePixel's own text.
 
 **README pictures.** `docs/images/repixel-logo.svg` is the app icon's cube without its tile, the same shapes as `assets/app-icon/repixel.svg`. `docs/images/repixel-window.png` is a
 capture of RePixel's own window (2026-12-10, on an Apple M4 Mac) enlarging `samples/sample-compressed.jpg` 4× with

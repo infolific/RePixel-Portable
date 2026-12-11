@@ -17,11 +17,8 @@ const TILE_SIDE: usize = 824;
 
 /// The `.ico` file's bytes for the app icon `icon` (1024 px square).
 pub fn windows_icon(icon: &Picture) -> Result<Vec<u8>, String> {
-    let (width, height) = icon.size();
-    if (width, height) != (1024, 1024) {
-        return Err(format!("the app icon is {width} × {height}, not 1024 × 1024"));
-    }
-    let images = SIZES.iter().map(|&side| png(&shrink(icon, side), side)).collect::<Result<Vec<_>, _>>()?;
+    check_size(icon)?;
+    let images = SIZES.iter().map(|&side| tile_png(icon, side)).collect::<Result<Vec<_>, _>>()?;
     let count = u16::try_from(images.len()).map_err(|e| e.to_string())?;
     let mut out = Vec::new();
     out.extend(0u16.to_le_bytes());
@@ -42,6 +39,21 @@ pub fn windows_icon(icon: &Picture) -> Result<Vec<u8>, String> {
         out.extend(image);
     }
     Ok(out)
+}
+
+/// Refuses an app icon that is not the 1024 px square the tile's place is measured on.
+pub(crate) fn check_size(icon: &Picture) -> Result<(), String> {
+    let (width, height) = icon.size();
+    if (width, height) != (1024, 1024) {
+        return Err(format!("the app icon is {width} × {height}, not 1024 × 1024"));
+    }
+    Ok(())
+}
+
+/// The tile shrunk to `side` pixels square, as a PNG: one size of the Windows icon, or of the Linux icons
+/// ([`crate::hicolor`]).
+pub(crate) fn tile_png(icon: &Picture, side: usize) -> Result<Vec<u8>, String> {
+    png(&shrink(icon, side), side)
 }
 
 /// Writes the `.ico` for the app icon at `icon` to `out`.

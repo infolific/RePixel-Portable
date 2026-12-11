@@ -9,6 +9,7 @@
 //! - `ico`: the Windows icon, `assets/app-icon/repixel.ico`, from `assets/app-icon/repixel-1024.png`. Not part of
 //!   `ci`, which checks that the committed one is up to date.
 
+mod hicolor;
 mod ico;
 mod icon;
 mod layers;
@@ -25,7 +26,8 @@ fn main() -> ExitCode {
         Some("layers") => layers(&root_or_exit()),
         Some("icon") => fit_icon(&root_or_exit()),
         Some("ico") => windows_icon(&root_or_exit()),
-        _ => Err("usage: cargo xtask <ci | egui-fork | layers | icon [--frame] PICTURE [FILE] | ico>".to_owned()),
+        Some("hicolor") => linux_icons(&root_or_exit()),
+        _ => Err("usage: cargo xtask <ci | egui-fork | layers | icon [--frame] PICTURE [FILE] | ico | hicolor>".to_owned()),
     };
     match result {
         Ok(()) => ExitCode::SUCCESS,
@@ -53,6 +55,7 @@ fn fit_icon(root: &Path) -> Result<(), String> {
     println!("icon: wrote {}", out.display());
     if file.is_none() {
         windows_icon(root)?;
+        linux_icons(root)?;
     }
     Ok(())
 }
@@ -61,6 +64,13 @@ fn windows_icon(root: &Path) -> Result<(), String> {
     let out = root.join("assets/app-icon/repixel.ico");
     ico::write(&root.join("assets/app-icon/repixel-1024.png"), &out)?;
     println!("ico: wrote {}", out.display());
+    Ok(())
+}
+
+fn linux_icons(root: &Path) -> Result<(), String> {
+    let out = root.join("assets/app-icon/hicolor");
+    hicolor::write(&root.join("assets/app-icon/repixel-1024.png"), &out)?;
+    println!("hicolor: wrote the Linux icons in {}", out.display());
     Ok(())
 }
 
