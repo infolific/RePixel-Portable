@@ -782,7 +782,11 @@ impl RePixelApp {
         AppShell::new(WindowKey::main())
             .window_title("RePixel")
             .body_label(body_label)
-            .title_bar(|ui, _, _: &mut RePixelApp| crate::title_bar::show(ui))
+            .title_bar(|ui, _, app: &mut RePixelApp| {
+                if crate::title_bar::show(ui) {
+                    app.run_command(&FileCommands::Quit.into());
+                }
+            })
             .top(Slot::new("menu").size(SlotSize::Content).visible(in_window_menu), |ui, _, app: &mut RePixelApp| {
                 if let Some(menus) = app.menus.as_mut() {
                     menus.show_bar(ui);

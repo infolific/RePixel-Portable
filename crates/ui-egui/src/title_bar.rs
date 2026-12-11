@@ -13,13 +13,17 @@ const MARK_PNG: &[u8] = include_bytes!("../../../assets/app-icon/repixel-mark-64
 /// The key the cube's texture is kept under.
 const MARK_KEY: u64 = 0x5245_5049_5845_4c00;
 
-/// Shows the bar: the cube, then the app's name.
-pub(crate) fn show(ui: &mut Ui) {
-    let _ = TitleBar::new().show(ui, |ui, _| {
-        // Decorative: the name beside it says what it is. A step above the icon side, so it reads beside the name.
-        let _ = Picture::new("", MARK_KEY, &mark).extent(PictureSize::Thumb(ThumbSize::Small)).show(ui);
-        let _ = Text::new("RePixel").role(TypeRole::BodyStrong).show(ui);
-    });
+/// Shows the bar: the cube, then the app's name. Returns whether its Close button was clicked: the framework's bar
+/// acts on Minimize and Maximize itself but never closes the window, so the caller quits as File › Quit does.
+pub(crate) fn show(ui: &mut Ui) -> bool {
+    TitleBar::new()
+        .show(ui, |ui, _| {
+            // Decorative: the name beside it says what it is. A step above the icon side, so it reads beside the name.
+            let _ = Picture::new("", MARK_KEY, &mark).extent(PictureSize::Thumb(ThumbSize::Small)).show(ui);
+            let _ = Text::new("RePixel").role(TypeRole::BodyStrong).show(ui);
+        })
+        .output
+        .close_requested
 }
 
 /// The cube's pixels; a clear pixel if the picture cannot be read.
