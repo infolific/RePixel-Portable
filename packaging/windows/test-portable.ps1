@@ -57,7 +57,17 @@ $Settings = Join-Path $Data 'settings'
 New-Item -ItemType Directory -Force -Path $Settings | Out-Null
 $Mine = Join-Path $Settings 'settings.toml'
 Set-Content -Path $Mine -Value '# the person''s own settings'
-Expand-Archive -Path $Zip -DestinationPath $Work -Force
+# The programs were just run: wait for any copy still running from the folder, then retry for a short while,
+# since Windows' malware scan of a freshly run unsigned program can hold it open for a moment after it exits.
+Get-Process | Where-Object { $_.Path -and $_.Path.StartsWith($Folder) } | Wait-Process -Timeout 60 -ErrorAction SilentlyContinue
+for ($attempt = 1; ; $attempt++) {
+  try { Expand-Archive -Path $Zip -DestinationPath $Work -Force; break }
+  catch {
+    if ($attempt -ge 10) { throw }
+    Write-Output "    a file is still in use ($($_.Exception.Message.Trim())); trying again"
+    Start-Sleep -Seconds 3
+  }
+}
 if ((Get-Content -Raw $Mine).Trim() -ne '# the person''s own settings') { throw 'the upgrade replaced the person''s settings' }
 Invoke-Cli @('--version')
 
