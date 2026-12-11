@@ -18,7 +18,9 @@ cargo xtask layers                   # crate layering
 cargo test -p repixel-engine         # one crate
 packaging/macos/package.sh           # release build as RePixel.app and a .dmg in dist/release/
 pwsh packaging/windows/package.ps1   # on Windows: the .msi and a portable .zip in dist/release/ (-Arch x64|arm64)
+packaging/linux/package.sh           # on Linux: the .tar.gz, .deb and .rpm in dist/release/
 cargo xtask ico                      # the Windows icon, assets/app-icon/repixel.ico, from the app icon
+cargo xtask hicolor                  # the Linux icons, assets/app-icon/hicolor/, from the app icon
 ```
 
 The first build compiles the Craft framework and takes several minutes; later builds are incremental.
@@ -34,10 +36,14 @@ The first build compiles the Craft framework and takes several minutes; later bu
   -p repixel-upscale-diffusion` (and the other crates below the AI client) check the Windows build of those crates.
   The rest needs Microsoft's C headers for one dependency (`ring`, through the AI client's downloads), so it is
   checked on GitHub's Windows runners.
+- **On Linux:** the window system's and fonts' development packages, as CI installs them on Ubuntu: `pkg-config
+  libxkbcommon-dev libwayland-dev libx11-dev libxcb1-dev libxcursor-dev libxrandr-dev libxi-dev libfontconfig1-dev
+  libfreetype-dev libgl1-mesa-dev libdbus-1-dev`. The `.deb` and `.rpm` also need nfpm (MIT); packages meant for others
+  are built on Ubuntu 22.04, so they run on glibc 2.35 and newer.
 - **CI:** [ci.yml](../.github/workflows/ci.yml) runs `cargo xtask ci` on Linux, Windows and macOS.
-  [package-windows.yml](../.github/workflows/package-windows.yml) builds the Windows installers, test-installs them,
-  and keeps them as downloads of the run. It runs on pull requests that touch Windows packaging, on `v*` tags, or by
-  hand (Actions › Windows installers › Run workflow).
+  [packages.yml](../.github/workflows/packages.yml) builds the Windows and Linux packages, installs and runs each,
+  and keeps them as downloads of the run; on a `v*` tag it also puts them in a draft release. It runs on pull
+  requests that touch packaging, on `v*` tags, or by hand (Actions › Installers › Run workflow).
 
 ## Settings
 

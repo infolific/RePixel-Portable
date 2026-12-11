@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- RePixel's description for software centres (AppStream). A template: package.sh puts the version from
+     Cargo.toml in @VERSION@ and the commit's date in @DATE@. Only what appstream 0.15 (Ubuntu 22.04, where the
+     packages are built and this is checked) knows is used. -->
+<component type="desktop-application">
+  <id>io.github.juansebsol.repixel</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT OR Apache-2.0</project_license>
+  <name>RePixel</name>
+  <summary>Enlarge and restore pictures with AI on your own computer</summary>
+  <developer id="io.github.juansebsol">
+    <name>The RePixel contributors</name>
+  </developer>
+  <description>
+    <p>
+      RePixel enlarges and restores pictures with AI models that run on this computer: no account, no subscription,
+      and nothing is sent online.
+    </p>
+    <p>
+      It has models for photos, web photos, art and text, can repair JPEG compression and restore faces, and works
+      on one picture or a whole folder. Each model is downloaded from its publisher when you choose it.
+    </p>
+    <p>
+      The Linux version is a preview: its window has run on one desktop, and the models have not been measured on
+      Linux yet.
+    </p>
+  </description>
+  <launchable type="desktop-id">io.github.juansebsol.repixel.desktop</launchable>
+  <icon type="stock">io.github.juansebsol.repixel</icon>
+  <url type="homepage">https://github.com/juansebsol/re-pixel</url>
+  <url type="bugtracker">https://github.com/juansebsol/re-pixel/issues</url>
+  <categories>
+    <category>Graphics</category>
+    <category>RasterGraphics</category>
+    <category>Photography</category>
+  </categories>
+  <keywords>
+    <keyword>upscale</keyword>
+    <keyword>enlarge</keyword>
+    <keyword>restore</keyword>
+    <keyword>super-resolution</keyword>
+  </keywords>
+  <screenshots>
+    <screenshot type="default">
+      <caption>A grainy, compressed photo of a barn owl enlarged 4× with the Photo model</caption>
+      <image type="source">https://raw.githubusercontent.com/juansebsol/re-pixel/c9fc7afd10abbcbcc3f7210939f4df73ad384496/docs/images/repixel-window.png</image>
+    </screenshot>
+  </screenshots>
+  <supports>
+    <control>keyboard</control>
+    <control>pointing</control>
+  </supports>
+  <provides>
+    <binary>repixel</binary>
+    <binary>repixel-cli</binary>
+  </provides>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="@VERSION@" date="@DATE@"/>
+  </releases>
+</component>

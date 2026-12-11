@@ -11,10 +11,16 @@ first run on GitHub's Windows runners:
 - **Step 3:** memory on every system, Fine detail refused off the Mac before the download, no console window, and
   the icon and version inside `repixel.exe`. Device names that say which card are not done.
 - **Step 4:** [packaging/windows/](../../packaging/README.md) and
-  [package-windows.yml](../../.github/workflows/package-windows.yml), which test-installs each MSI. The checks in a
+  [packages.yml](../../.github/workflows/packages.yml), which test-installs each MSI. The checks in a
   virtual machine and on a real PC are not done.
 
-Linux packaging, measuring cards and a release are not done.
+Measuring cards is not done. Windows has been released since 0.2.0.
+
+**Linux packages (2026-12-11).** Step 4 for Linux: [packaging/linux/](../../packaging/README.md) makes a `.tar.gz`, a
+`.deb` and an `.rpm` for x86_64 and aarch64 on Ubuntu 22.04, and [packages.yml](../../.github/workflows/packages.yml)
+installs the `.deb` with apt and the `.rpm` on Fedora, runs them and removes them, and puts them in the release draft
+with the Windows files. The window has run on one desktop, KDE on Wayland (issue #7); the models have not been
+measured on Linux.
 
 **Fine detail on Windows (2026-12-09).** Offered on a Windows PC whose graphics card has at least 8 GB of its own
 memory and which has at least 16 GB of memory; refused on other PCs with a sentence saying what is missing, and on
@@ -98,8 +104,9 @@ when the shared signing secrets are set and skips signing otherwise, as the Craf
   - icons at the usual sizes;
   - AppStream metadata;
   - dependencies: `libc6`, `libxkbcommon0`, and `libvulkan1 | libegl1`; Wayland and X11 libraries recommended.
-- **Later:** AppImage, after its starter program's licences are checked against the Craft list; Flatpak, through
-  Flathub's review.
+- **Later:** a Flatpak, through Flathub's review, which people have asked for (2026-12-11), instead of an AppImage.
+  It needs the shared AI folder (`~/.config/ArtCraft`) and the graphics card granted through the sandbox, and the
+  window's Linux app id (now `repixel`) to match the package's (`io.github.juansebsol.repixel`).
 
 **What the computer needs:**
 - A Vulkan driver (Mesa or the card maker's) for the graphics-card route; without one, the processor route.

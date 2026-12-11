@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=RePixel
+GenericName=Image Upscaler
+Comment=Enlarge and restore pictures with AI models that run on this computer
+Exec=repixel %F
+Icon=io.github.juansebsol.repixel
+Terminal=false
+Categories=Graphics;RasterGraphics;Photography;
+Keywords=upscale;upscaler;enlarge;enhance;restore;super-resolution;photo;AI;
+StartupWMClass=repixel
+MimeType=image/png;image/jpeg;image/webp;image/tiff;

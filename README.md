@@ -79,6 +79,12 @@ installing. The installer is not signed yet, so the first time Windows says it p
 Run anyway. Every model runs there, Fine detail on a graphics card with at least 8 GB of its own memory (above). The
 preview has run on one PC with an NVIDIA RTX 3070; the ARM build has not run on ARM hardware yet.
 
+On Linux (a preview), download the package for your system from the same page: the `.deb` for Ubuntu, Debian and
+Mint (`sudo apt install ./RePixel-<version>-linux-x86_64.deb`), the `.rpm` for Fedora and openSUSE, or the `.tar.gz`
+to unpack anywhere and run `bin/repixel`. `x86_64` is for most PCs, `aarch64` for ARM. They need glibc 2.35 or newer
+(Ubuntu 22.04, Debian 12, Fedora 36 or later). The window has run on one desktop, KDE on Wayland; the models have not
+been measured on Linux yet, and Fine detail is not offered there. A Flatpak is planned.
+
 ## Build
 
 ```bash
@@ -87,6 +93,7 @@ cargo run -p repixel-cli -- commands  # command-line companion
 cargo xtask ci                        # checks
 packaging/macos/package.sh            # Mac app and disk image, in dist/release/
 pwsh packaging/windows/package.ps1    # on Windows: installer and portable zip, in dist/release/
+packaging/linux/package.sh            # on Linux: .tar.gz, .deb and .rpm, in dist/release/
 ```
 
 Requirements and details: [docs/development.md](docs/development.md).
