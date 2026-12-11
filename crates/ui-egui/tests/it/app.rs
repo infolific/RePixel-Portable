@@ -239,6 +239,46 @@ fn macos_draws_no_in_window_menu_bar() {
     assert!(!shown.iter().any(|t| t == "Help"), "{shown:?}");
 }
 
+/// Where RePixel draws the window's frame itself (Windows, and Linux desktops that leave it to the app), the title
+/// bar's Close button asks the window to close, as File › Quit does: the framework's bar only reports the click
+/// (issue #7). The window is given Windows' caption buttons, as the app's frame decision gives it there.
+#[test]
+fn the_title_bars_close_button_asks_the_window_to_close() {
+    use craft::window::policy::{CaptionFamily, Captions, Decision, Desktop, DesktopKind, Frame};
+    let ctx = craft::egui::Context::default();
+    // The accessibility tree, to find the Close button by its name.
+    ctx.enable_accesskit();
+    let captions = Captions { family: CaptionFamily::Windows, layout: craft::window::Layout::default() };
+    let desktop = Desktop { kind: DesktopKind::Other, ssd: None, gtk_theme: None, icon_theme: None };
+    let decision = Decision { frame: Frame::Integrated(captions), overridden: None, desktop };
+    let system = Arc::new(craft::window::system::NoWindows);
+    craft::ui::install(&ctx, craft::ui::InstallSpec::new(craft::host::target::ShellInfo::default(), system).frame(decision)).unwrap();
+    let mut frames = craft::ui::testing::Frames::over(ctx.clone());
+    frames.screen(craft::egui::Vec2::new(1280.0, 800.0));
+    let mut app = RePixelApp::new(Engine::new(Services::standard(None)), Tr::english()).with_host(&ctx);
+    let asked = std::cell::Cell::new(false);
+    let mut show = |ui: &mut craft::egui::Ui| {
+        app.show(ui);
+        // What the window was asked to do in this pass, before the frame hands it on.
+        if ui.ctx().viewport(|v| v.commands.contains(&craft::egui::ViewportCommand::Close)) {
+            asked.set(true);
+        }
+    };
+    for _ in 0..3 {
+        frames.frame(vec![], &mut show);
+    }
+    assert!(!asked.get(), "nothing asked the window to close yet");
+    let tree = frames.tree();
+    let close = tree
+        .keys()
+        .into_iter()
+        .find(|&k| craft::ui::testing::access::name(&tree, k) == Some("Close"))
+        .and_then(|k| tree.bounds_of(k))
+        .expect("the title bar has a Close button");
+    craft::ui::testing::pointer::click(&mut frames, close.center(), &mut show);
+    assert!(asked.get(), "Close was clicked, yet the window was not asked to close");
+}
+
 /// A stand-in model: nearest neighbour at 4×, each tile done at once.
 struct Nearest;
 
