@@ -9655,6 +9655,7 @@ version = "0.3.0"
 dependencies = [
  "repixel-engine",
  "repixel-inference",
+ "repixel-portable",
  "repixel-ui-egui",
  "winresource",
 ]
@@ -9668,6 +9669,7 @@ dependencies = [
  "repixel-engine",
  "repixel-image-io",
  "repixel-inference",
+ "repixel-portable",
  "serde_json",
  "tempfile",
 ]
@@ -9750,6 +9752,13 @@ dependencies = [
  "tempfile",
  "thiserror 2.0.21",
  "winreg",
+]
+
+[[package]]
+name = "repixel-portable"
+version = "0.3.0"
+dependencies = [
+ "tempfile",
 ]
 
 [[package]]

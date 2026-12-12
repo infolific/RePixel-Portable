@@ -1,8 +1,8 @@
 name: CI
 
-# RePixel's full check, `cargo xtask ci` (fmt, clippy, every test, the egui fork and the layering), on Linux, Windows
-# and macOS, through the Craft suite's shared gate. GitHub's runners have no graphics card of their own: tests that
-# need one skip where none answers.
+# RePixel's full check, `cargo xtask ci` (fmt, clippy, every test, the egui fork and the layering), on Linux and
+# Windows through the Craft suite's shared gate (no macOS: this fork targets Windows only). GitHub's runners have no
+# graphics card of their own: tests that need one skip where none answers.
 
 on:
   push:
@@ -21,7 +21,7 @@ jobs:
   gate:
     uses: storytold/craft-common-actions/.github/workflows/gate.yml@main
     with:
-      os: '["ubuntu-24.04","windows-latest","macos-15"]'
+      os: '["ubuntu-24.04","windows-latest"]'
       command: cargo xtask ci
       # What the Craft framework's window, fonts and graphics need to build and run on Linux (as LightCraft's CI).
       packages: >-

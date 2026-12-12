@@ -296,6 +296,10 @@ enum Format {
 }
 
 fn main() -> ExitCode {
+    // First, while the process has one thread: keep settings and models in the `data` folder beside the program.
+    if let Some(warning) = repixel_portable::enable().warning() {
+        eprintln!("repixel-cli: {warning}");
+    }
     let cli = Cli::parse();
     let services = match services(cli.ai_store.as_deref()) {
         Ok(s) => s,

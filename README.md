@@ -68,7 +68,7 @@ Get the latest version from [Releases](https://github.com/juansebsol/re-pixel/re
 | System | Files | |
 |---|---|---|
 | macOS, Apple silicon | `.dmg` | Open it and drag RePixel to Applications. |
-| Windows x64, ARM64 (preview) | `.msi`, `-portable.zip` | Installs for the current user, no administrator needed. The `.zip` runs without installing. |
+| Windows 10 and 11, x64 and ARM64 (preview) | `-portable.zip` | Portable: unzip the `RePixel` folder anywhere you can write to and run `repixel.exe`. Settings and models stay in `RePixel\data`; to upgrade, unzip the new version over it. |
 | Linux x86_64, aarch64 (preview) | `.deb`, `.rpm`, `.tar.gz` | Needs glibc 2.35 or newer: Ubuntu 22.04, Debian 12, Fedora 36 or later. |
 
 The apps are not signed with a developer certificate yet, so the first launch asks you to confirm. On macOS, go to

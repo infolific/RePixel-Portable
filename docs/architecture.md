@@ -12,6 +12,7 @@ workspace crate missing from the table in `xtask/src/layers.rs` fails the check.
 | Layer | Crate | Holds | Status |
 |---|---|---|---|
 | L0 | `repixel-core` | Ids, validated `Dimensions`, `ScaleRequest`/`ScalePlan` (native AI scale vs. conventional resampling), comparison modes, export settings, job states | built |
+| L0 | `repixel-portable` | Portable mode: points the settings and AI folders at `data\` beside the program before anything else runs (the only crate allowed `unsafe`, for `std::env::set_var`) | built |
 | L1 | `repixel-image-io` | Import/export over craft-image-codecs, craft-cms and craft-atomic: bounded reads, header probes, upright decode, sRGB display buffers, thumbnails, never-overwrite exports | built |
 | L1 | `repixel-tiling` | Overlapped tile plans, extraction and exact reassembly at a model's scale; blended tiles (a linear fade, or, for a model that takes one tile size, quarter-overlapping windows with a Hann blend kept at full weight on the picture's border and edge padding for small pictures); model-independent, for upstream extraction | built |
 | L1 | `repixel-upscale-burn` | The same network on Burn (graphics card through wgpu, Metal shaders on macOS) as a second `craft-ai-engine` runner, the web-photo, text and compression-repair models (RealPLKSR), the photo model (DAT, a transformer), Real-ESRGAN's RRDBNet and the face restorer (GFPGAN); for upstream extraction | built |

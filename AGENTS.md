@@ -78,7 +78,8 @@ RePixel is an independent, open-source, pure-Rust desktop application for AI ima
 
 ### Conventions
 
-- No `unsafe` anywhere: every production crate root has `#![forbid(unsafe_code)]` and denies `unwrap`/`expect`/`panic`/`unimplemented`/`todo`/`unreachable`. No module is allowed `unsafe`.
+- No `unsafe` anywhere but one place: every production crate root has `#![forbid(unsafe_code)]` and denies `unwrap`/`expect`/`panic`/`unimplemented`/`todo`/`unreachable`. The only module allowed `unsafe` is `crates/portable/src/lib.rs` (`set_vars`, which calls `std::env::set_var` at the start of `main` for portable mode).
+- Portable: on Windows the programs keep their settings and AI files in `data\` beside the executable (`repixel-portable`, called first in each `main`). Release packages MUST NOT contain `data\` or any settings file, so an upgrade by unzipping over an old copy never replaces the person's files.
 - State changes go through `repixel_engine::Command` (the registry `COMMANDS`); the CLI and the UI never write engine state directly. A command is registered only once it works.
 - AI goes through craft-ai-integrations (`craft-ai-client`, its own `craft-ai-core`); never enable the `craft` facade's `ai-core` feature (a second, incompatible copy). No model weights in the repository.
 - Pins: craft-libs at one `rev` on the `next` branch (where the `craft` facade lives) — a departure from shared rule 10, which asks for a `main` rev; see docs/dependency-compatibility.md. craft-ai-integrations at one `rev`. The egui `[patch]` follows `craft::egui_fork::REV`.

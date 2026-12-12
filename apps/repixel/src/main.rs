@@ -11,6 +11,10 @@ use std::process::ExitCode;
 
 /// `repixel [FILE|FOLDER]...`: the window opens with these images in its queue.
 fn main() -> ExitCode {
+    // First, while the process has one thread: keep settings and models in the `data` folder beside the program.
+    if let Some(warning) = repixel_portable::enable().warning() {
+        eprintln!("repixel: {warning}");
+    }
     let open: Vec<PathBuf> = std::env::args_os().skip(1).map(PathBuf::from).collect();
     // The shared AI client is optional: without it `models.status` reports why, and images still open.
     let inference = match repixel_inference::Inference::standard() {

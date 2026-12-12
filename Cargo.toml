@@ -43,6 +43,7 @@ repixel-enhancement = { path = "crates/enhancement" }
 repixel-engine = { path = "crates/engine" }
 repixel-inference = { path = "crates/inference" }
 repixel-ui-egui = { path = "crates/ui-egui" }
+repixel-portable = { path = "crates/portable" }
 
 # external
 serde = { version = "1", features = ["derive"] }
